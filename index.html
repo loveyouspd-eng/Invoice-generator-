@@ -313,6 +313,8 @@ async function login(message.textContent = error) {
   message.textContent = error
     ? error.message
     : "Login successful!";
+  document.getElementById("authBox").style.display = "none";
+document.getElementById("invoiceApp").hidden = false;
 }
 
 document.getElementById("signupBtn").addEventListener("click", signUp);
