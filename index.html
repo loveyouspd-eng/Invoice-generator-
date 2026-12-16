@@ -300,7 +300,7 @@ async function signUp() {
     : "Account created! Check your email for confirmation.";
 }
 
-async function login() {
+async function login(message.textContent = error) {
   const email = document.getElementById("authEmail").value;
   const password = document.getElementById("authPassword").value;
   const message = document.getElementById("authMessage");
