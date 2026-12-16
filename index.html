@@ -4,316 +4,692 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InvoicePro</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>MyBank - Digital Banking</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17243b}
-button,input,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;background:#1769e0;color:white;font-weight:bold}
-button.secondary{background:#e8effb;color:#1769e0}
-input,select{padding:11px;border:1px solid #d8dfeb;border-radius:7px;width:100%;margin:5px 0}
-.container{max-width:1000px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 20px #15294b0d;margin-bottom:18px}
-h1,h2{margin-top:0}
-.logo{font-size:28px;font-weight:bold;color:#1769e0}
-.muted{color:#718096;font-size:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#f2f5fa;color:#17243a;
+}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1;min-width:120px}
-.item{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;align-items:center}
-.total{text-align:right;line-height:2}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-@media(max-width:600px){.item{grid-template-columns:1fr 1fr}.container{padding:10px}}
-@media print{
-body{background:white}
-.no-print{display:none!important}
-.container{margin:0;padding:0}
-.card{box-shadow:none;border:0}
+.auth{
+ min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+}
+.auth-box{
+ background:white;width:100%;max-width:420px;
+ padding:30px;border-radius:18px;
+ box-shadow:0 10px 40px #152d5015;
+}
+.logo{font-size:27px;font-weight:bold;color:#1456a0;margin-bottom:10px}
+.subtitle{color:#78869a;margin-bottom:25px}
+.field{margin:16px 0}
+.field label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
+.field input{
+ width:100%;padding:13px;border:1px solid #dce3ed;
+ border-radius:9px;outline:none;
+}
+.field input:focus{border-color:#1768c4}
+.primary{
+ background:#1768c4;color:white;padding:13px;
+ border-radius:9px;width:100%;font-weight:bold;
+}
+.primary:hover{background:#10549e}
+.switch{text-align:center;margin-top:20px;font-size:14px}
+.switch a{color:#1768c4;cursor:pointer;font-weight:bold}
+.error{color:#d33;font-size:13px;margin:10px 0}
+.success{color:#16854b;font-size:13px;margin:10px 0}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#102b4c;color:white;
+ padding:25px 17px;flex-shrink:0;
+}
+.brand{font-size:24px;font-weight:bold;padding:10px 12px 35px}
+.brand span{color:#62b4ff}
+.nav button{
+ display:flex;align-items:center;gap:12px;
+ width:100%;padding:14px 13px;margin-bottom:7px;
+ border-radius:9px;background:transparent;
+ color:#d5e2f2;text-align:left;
+}
+.nav button:hover,.nav button.active{
+ background:#24476f;color:white;
+}
+.main{flex:1;min-width:0}
+.topbar{
+ height:75px;background:white;padding:0 30px;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid #e8edf3;
+}
+.topbar h2{font-size:20px}
+.user{font-size:14px;color:#53647a}
+.content{padding:30px;max-width:1200px;margin:auto}
+.welcome{margin-bottom:25px}
+.welcome h2{font-size:25px;margin-bottom:7px}
+.muted{color:#8290a3;font-size:14px}
+.cards{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:18px;margin-bottom:25px;
+}
+.card{
+ background:white;padding:22px;border-radius:14px;
+ box-shadow:0 3px 15px #142b5010;
+}
+.balance{
+ background:linear-gradient(120deg,#12345d,#176bc1);
+ color:white;position:relative;overflow:hidden;
+}
+.card-title{font-size:13px;color:#8594a9;margin-bottom:13px}
+.balance .card-title{color:#d4e5f8}
+.amount{font-size:29px;font-weight:bold}
+.card-icon{font-size:25px;margin-bottom:15px}
+.actions{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:12px;margin-bottom:25px;
+}
+.action{
+ background:white;padding:18px 10px;
+ border-radius:12px;text-align:center;
+ box-shadow:0 3px 15px #142b500a;
+}
+.action .ico{font-size:25px;margin-bottom:10px}
+.action p{font-size:13px;font-weight:bold}
+.section{
+ background:white;border-radius:14px;padding:22px;
+ margin-bottom:20px;
+ box-shadow:0 3px 15px #142b500a;
+}
+.section-head{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px;
+}
+.section h3{font-size:17px}
+table{width:100%;border-collapse:collapse}
+th,td{
+ padding:14px 9px;text-align:left;
+ border-bottom:1px solid #edf0f4;font-size:13px;
+}
+th{color:#8491a2;font-weight:normal}
+.credit{color:#15965c;font-weight:bold}
+.debit{color:#d34c4c;font-weight:bold}
+.badge{
+ padding:5px 9px;border-radius:20px;
+ background:#e5f6ed;color:#188650;font-size:11px;
+}
+.form-grid{max-width:500px}
+.form-grid .field{margin:18px 0}
+.form-grid button{margin-top:5px}
+.profile-row{
+ display:flex;justify-content:space-between;
+ padding:15px 0;border-bottom:1px solid #edf0f4;
+ font-size:14px;gap:15px;
+}
+.mobile-menu{display:none}
+.empty{text-align:center;color:#8793a4;padding:25px}
+.footer{text-align:center;color:#9aa6b6;font-size:12px;padding:25px}
+@media(max-width:800px){
+ .sidebar{width:75px;padding:20px 8px}
+ .brand{font-size:0;text-align:center;padding:10px 0 30px}
+ .brand span{font-size:22px}
+ .nav button{justify-content:center;font-size:0;padding:15px 5px}
+ .nav button .nav-icon{font-size:20px}
+ .cards{grid-template-columns:1fr}
+ .actions{grid-template-columns:repeat(2,1fr)}
+ .content{padding:18px}
+ .topbar{padding:0 18px}
+}
+@media(max-width:480px){
+ .sidebar{width:60px}
+ .amount{font-size:24px}
+ .section{padding:14px}
+ th,td{padding:11px 5px;font-size:11px}
 }
 </style>
 </head>
+
 <body>
-<div class="container">
 
-<header class="card">
-<div class="logo">InvoicePro</div>
-<p class="muted">Create professional invoices easily.</p>
-</header>
+<!-- LOGIN -->
+<div id="auth" class="auth">
+ <div class="auth-box">
+  <div class="logo">My<span style="color:#1768c4">Bank</span></div>
+  <p class="subtitle">Your digital banking dashboard</p>
 
-<section id="authSection" class="card">
-<h2>Welcome to InvoicePro</h2>
-<p class="muted">Login, create an account, or use the app without login.</p>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<div class="actions">
-<button onclick="signIn()">Login</button>
-<button class="secondary" onclick="signUp()">Sign Up</button>
-</div>
-<hr>
-<button style="width:100%;margin-top:10px" onclick="useGuest()">Use Without Login</button>
-<p class="muted">Guest mode does not require an account. Your invoices stay in this browser only.</p>
-<p id="authMessage"></p>
-</section>
+  <div id="loginForm">
+   <h2>Welcome Back</h2>
+   <p class="muted">Login to your demo account</p>
+   <div class="field">
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="Enter email">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter password">
+   </div>
+   <p id="loginError" class="error"></p>
+   <button class="primary" onclick="login()">Login</button>
+   <div class="switch">Don't have an account?
+    <a onclick="showSignup()">Sign Up</a>
+   </div>
+  </div>
 
-<section id="appSection" class="hidden">
-
-<div class="card no-print">
-<div class="row">
-<div><h2 id="welcome">Dashboard</h2><p id="modeText" class="muted"></p></div>
-<div style="text-align:right"><button class="secondary" onclick="logout()">Exit</button></div>
-</div>
-</div>
-
-<div class="card">
-<h2>Business Details</h2>
-<input id="business" placeholder="Business name">
-<input id="businessAddress" placeholder="Business address">
-<input id="businessContact" placeholder="Phone or email">
-</div>
-
-<div class="card" id="invoiceCard">
-<h2>Create Invoice</h2>
-<div class="row">
-<div><label>Invoice Number</label><input id="invoiceNo" placeholder="INV-001"></div>
-<div><label>Invoice Date</label><input id="invoiceDate" type="date"></div>
-</div>
-<div class="row">
-<div><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
-<div><label>Currency</label>
-<select id="currency">
-<option>PKR</option><option>USD</option><option>AED</option>
-<option>GBP</option><option>EUR</option>
-</select></div>
+  <div id="signupForm" class="hidden">
+   <h2>Create Account</h2>
+   <p class="muted">Register your demo account</p>
+   <div class="field">
+    <label>Full Name</label>
+    <input id="regName" placeholder="Your name">
+   </div>
+   <div class="field">
+    <label>Email Address</label>
+    <input id="regEmail" type="email" placeholder="Email">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="regPassword" type="password" placeholder="At least 6 characters">
+   </div>
+   <p id="signupError" class="error"></p>
+   <button class="primary" onclick="signup()">Create Account</button>
+   <div class="switch">Already registered?
+    <a onclick="showLogin()">Login</a>
+   </div>
+  </div>
+ </div>
 </div>
 
-<h3>Invoice Items</h3>
-<div id="items"></div>
-<div class="actions no-print">
-<button class="secondary" onclick="addItem()">+ Add Item</button>
-</div>
+<!-- BANKING APP -->
+<div id="app" class="app hidden">
 
-<div class="row" style="margin-top:15px">
-<div><label>Tax (%)</label><input id="tax" type="number" min="0" value="0" oninput="calculate()"></div>
-<div><label>Discount</label><input id="discount" type="number" min="0" value="0" oninput="calculate()"></div>
-</div>
+ <aside class="sidebar">
+  <div class="brand">My<span>Bank</span></div>
+  <nav class="nav">
+   <button class="active" onclick="page('dashboard',this)">
+    <span class="nav-icon">▦</span> Dashboard
+   </button>
+   <button onclick="page('transfer',this)">
+    <span class="nav-icon">↗</span> Transfer
+   </button>
+   <button onclick="page('deposit',this)">
+    <span class="nav-icon">＋</span> Deposit
+   </button>
+   <button onclick="page('withdraw',this)">
+    <span class="nav-icon">－</span> Withdraw
+   </button>
+   <button onclick="page('history',this)">
+    <span class="nav-icon">◷</span> Transactions
+   </button>
+   <button onclick="page('profile',this)">
+    <span class="nav-icon">♙</span> My Profile
+   </button>
+   <button onclick="logout()">
+    <span class="nav-icon">⇥</span> Logout
+   </button>
+  </nav>
+ </aside>
 
-<div class="total">
-<p>Subtotal: <strong id="subtotal">0</strong></p>
-<p>Tax: <strong id="taxAmount">0</strong></p>
-<p>Discount: <strong id="discountAmount">0</strong></p>
-<h2>Total: <span id="grandTotal">0</span></h2>
-</div>
+ <main class="main">
+  <header class="topbar">
+   <h2 id="pageTitle">Dashboard</h2>
+   <div class="user">👤 <span id="topName">User</span></div>
+  </header>
+  <div class="content">
 
-<label>Notes</label>
-<input id="notes" placeholder="Thank you for your business!">
+   <!-- DASHBOARD -->
+   <div id="dashboardPage">
+    <div class="welcome">
+     <h2>Hello, <span id="welcomeName">User</span> 👋</h2>
+     <p class="muted">Welcome to your MyBank account.</p>
+    </div>
 
-<div class="actions no-print">
-<button onclick="saveInvoice()">Save Invoice</button>
-<button class="secondary" onclick="window.print()">Print / Save PDF</button>
-<button class="secondary" onclick="newInvoice()">New Invoice</button>
-</div>
-<p id="saveMessage"></p>
-</div>
+    <div class="cards">
+     <div class="card balance">
+      <div class="card-title">Available Balance</div>
+      <div class="amount" id="balance">Rs. 0.00</div>
+      <p style="font-size:12px;margin-top:15px;color:#d4e5f8">
+       Demo Account Balance
+      </p>
+     </div>
+     <div class="card">
+      <div class="card-icon">📥</div>
+      <div class="card-title">Total Deposits</div>
+      <div class="amount" id="deposits">Rs. 0</div>
+     </div>
+     <div class="card">
+      <div class="card-icon">📤</div>
+      <div class="card-title">Total Withdrawals</div>
+      <div class="amount" id="withdrawals">Rs. 0</div>
+     </div>
+    </div>
 
-<div class="card no-print">
-<h2>Invoice History</h2>
-<div class="actions">
-<button class="secondary" onclick="loadInvoices()">Refresh History</button>
-</div>
-<div id="history"></div>
-</div>
+    <div class="actions">
+     <div class="action" onclick="page('transfer')">
+      <div class="ico">↗️</div><p>Transfer</p>
+     </div>
+     <div class="action" onclick="page('deposit')">
+      <div class="ico">💰</div><p>Deposit</p>
+     </div>
+     <div class="action" onclick="page('withdraw')">
+      <div class="ico">🏧</div><p>Withdraw</p>
+     </div>
+     <div class="action" onclick="page('history')">
+      <div class="ico">📋</div><p>History</p>
+     </div>
+    </div>
 
-</section>
+    <div class="section">
+     <div class="section-head">
+      <h3>Recent Transactions</h3>
+      <button onclick="page('history')" style="color:#1768c4;background:none">
+       View All
+      </button>
+     </div>
+     <div id="recentTransactions"></div>
+    </div>
+   </div>
+
+   <!-- TRANSFER -->
+   <div id="transferPage" class="hidden">
+    <div class="section form-grid">
+     <h3>Money Transfer</h3>
+     <p class="muted" style="margin-top:8px">Simulated transfer from your demo balance.</p>
+     <div class="field">
+      <label>Recipient Name</label>
+      <input id="recipient" placeholder="Enter recipient name">
+     </div>
+     <div class="field">
+      <label>Account Number (Demo)</label>
+      <input id="recipientAccount" placeholder="Enter demo account number">
+     </div>
+     <div class="field">
+      <label>Amount (PKR)</label>
+      <input id="transferAmount" type="number" min="1" placeholder="Enter amount">
+     </div>
+     <p id="transferMessage"></p>
+     <button class="primary" onclick="transfer()">Confirm Transfer</button>
+    </div>
+   </div>
+
+   <!-- DEPOSIT -->
+   <div id="depositPage" class="hidden">
+    <div class="section form-grid">
+     <h3>Deposit Money</h3>
+     <p class="muted" style="margin-top:8px">Add simulated demo funds.</p>
+     <div class="field">
+      <label>Deposit Amount (PKR)</label>
+      <input id="depositAmount" type="number" min="1" placeholder="Enter amount">
+     </div>
+     <p id="depositMessage"></p>
+     <button class="primary" onclick="deposit()">Deposit</button>
+    </div>
+   </div>
+
+   <!-- WITHDRAW -->
+   <div id="withdrawPage" class="hidden">
+    <div class="section form-grid">
+     <h3>Withdraw Money</h3>
+     <p class="muted" style="margin-top:8px">Simulate a cash withdrawal.</p>
+     <div class="field">
+      <label>Withdrawal Amount (PKR)</label>
+      <input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+     </div>
+     <p id="withdrawMessage"></p>
+     <button class="primary" onclick="withdraw()">Withdraw</button>
+    </div>
+   </div>
+
+   <!-- HISTORY -->
+   <div id="historyPage" class="hidden">
+    <div class="section">
+     <div class="section-head">
+      <h3>All Transactions</h3>
+     </div>
+     <div id="allTransactions"></div>
+    </div>
+   </div>
+
+   <!-- PROFILE -->
+   <div id="profilePage" class="hidden">
+    <div class="section">
+     <h3>Account Information</h3>
+     <div class="profile-row"><span>Full Name</span><b id="profileName"></b></div>
+     <div class="profile-row"><span>Email</span><b id="profileEmail"></b></div>
+     <div class="profile-row"><span>Account Number</span><b id="profileAccount"></b></div>
+     <div class="profile-row"><span>Account Type</span><b>Demo Savings</b></div>
+     <div class="profile-row"><span>Currency</span><b>PKR</b></div>
+     <p class="muted" style="margin-top:20px">
+      This is a simulated account. It is not connected to a real bank.
+     </p>
+    </div>
+   </div>
+
+   <div class="footer">MyBank Demo • Educational Project • Not a Real Bank</div>
+  </div>
+ </main>
 </div>
 
 <script>
-const SUPABASE_URL = "https://rhsjhfazgltmwkjwdqwc.supabase.co";
-const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const USERS_KEY = "mybank_demo_users_v1";
+const SESSION_KEY = "mybank_demo_session_v1";
 
 let currentUser = null;
-let guestMode = false;
-let guestInvoices = [];
+let currentPage = "dashboard";
 
-const $ = id => document.getElementById(id);
-
-function message(id,text){$(id).textContent=text;}
-
-async function signUp(){
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||password.length<6){message("authMessage","Enter email and password (minimum 6 characters).");return;}
- const {error}=await db.auth.signUp({email,password});
- message("authMessage",error?error.message:"Signup submitted. Check your email if confirmation is required.");
+function getUsers(){
+ try{
+  return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+ }catch(e){return [];}
 }
 
-async function signIn(){
- const email=$("email").value.trim();
- const password=$("password").value;
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){message("authMessage",error.message);return;}
- currentUser=data.user;
- guestMode=false;
- showApp();
+function saveUsers(users){
+ localStorage.setItem(USERS_KEY,JSON.stringify(users));
 }
 
-function useGuest(){
- guestMode=true;
- currentUser=null;
- guestInvoices=JSON.parse(localStorage.getItem("invoicepro_guest")||"[]");
- showApp();
+function showSignup(){
+ document.getElementById("loginForm").classList.add("hidden");
+ document.getElementById("signupForm").classList.remove("hidden");
 }
 
-function showApp(){
- $("authSection").classList.add("hidden");
- $("appSection").classList.remove("hidden");
- $("welcome").textContent=guestMode?"Guest Dashboard":"My Dashboard";
- $("modeText").textContent=guestMode?"Using without login — invoices are stored in this browser.":"Logged in — invoices can be saved to your account.";
- newInvoice();
- loadInvoices();
+function showLogin(){
+ document.getElementById("signupForm").classList.add("hidden");
+ document.getElementById("loginForm").classList.remove("hidden");
 }
 
-async function logout(){
- if(!guestMode) await db.auth.signOut();
- currentUser=null;
- guestMode=false;
- $("appSection").classList.add("hidden");
- $("authSection").classList.remove("hidden");
-}
+function signup(){
+ const name=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim().toLowerCase();
+ const password=document.getElementById("regPassword").value;
+ const error=document.getElementById("signupError");
 
-function addItem(name="",qty=1,rate=0){
- const div=document.createElement("div");
- div.className="item";
- div.innerHTML=`
- <input class="itemName" placeholder="Item description">
- <input class="itemQty" type="number" min="0" value="1" placeholder="Qty">
- <input class="itemRate" type="number" min="0" value="0" placeholder="Rate">
- <button class="no-print secondary removeItem">Remove</button>`;
- div.querySelector(".itemName").value=name;
- div.querySelector(".itemQty").value=qty;
- div.querySelector(".itemRate").value=rate;
- div.querySelectorAll("input").forEach(input=>input.addEventListener("input",calculate));
- div.querySelector(".removeItem").onclick=()=>{div.remove();calculate();};
- $("items").appendChild(div);
- calculate();
-}
+ error.textContent="";
 
-function getItems(){
- return [...document.querySelectorAll("#items .item")].map(row=>({
- name:row.querySelector(".itemName").value,
- qty:Number(row.querySelector(".itemQty").value)||0,
- rate:Number(row.querySelector(".itemRate").value)||0
- }));
-}
-
-function calculate(){
- const subtotal=getItems().reduce((sum,item)=>sum+item.qty*item.rate,0);
- const tax=subtotal*(Number($("tax").value)||0)/100;
- const discount=Number($("discount").value)||0;
- const total=Math.max(0,subtotal+tax-discount);
- const currency=$("currency").value;
- $("subtotal").textContent=currency+" "+subtotal.toFixed(2);
- $("taxAmount").textContent=currency+" "+tax.toFixed(2);
- $("discountAmount").textContent=currency+" "+discount.toFixed(2);
- $("grandTotal").textContent=currency+" "+total.toFixed(2);
- return {subtotal,tax,discount,total};
-}
-
-function newInvoice(){
- $("invoiceNo").value="INV-"+Date.now().toString().slice(-6);
- $("invoiceDate").value=new Date().toISOString().slice(0,10);
- $("customer").value="";
- $("notes").value="";
- $("tax").value=0;
- $("discount").value=0;
- $("items").innerHTML="";
- addItem();
- message("saveMessage","");
-}
-
-function getInvoice(){
- const totals=calculate();
- return {
- invoice_number:$("invoiceNo").value,
- customer_name:$("customer").value,
- amount:totals.total,
- currency:$("currency").value,
- status:"pending",
- invoice_data:{
- business:$("business").value,
- address:$("businessAddress").value,
- contact:$("businessContact").value,
- date:$("invoiceDate").value,
- customer:$("customer").value,
- items:getItems(),
- tax:Number($("tax").value)||0,
- discount:Number($("discount").value)||0,
- notes:$("notes").value
+ if(!name || !email || !password){
+  error.textContent="Please fill in all fields.";
+  return;
  }
- };
-}
-
-async function saveInvoice(){
- const invoice=getInvoice();
- if(!invoice.customer_name.trim()){message("saveMessage","Please enter customer name.");return;}
- if(!invoice.invoice_data.items.length){message("saveMessage","Add at least one item.");return;}
-
- if(guestMode){
-  guestInvoices.push({...invoice,id:Date.now(),created_at:new Date().toISOString()});
-  localStorage.setItem("invoicepro_guest",JSON.stringify(guestInvoices));
-  message("saveMessage","Invoice saved in this browser.");
-  loadInvoices();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  error.textContent="Enter a valid email address.";
+  return;
+ }
+ if(password.length<6){
+  error.textContent="Password must be at least 6 characters.";
   return;
  }
 
- if(!currentUser){message("saveMessage","Please login first.");return;}
+ const users=getUsers();
 
- const {error}=await db.from("invoices").insert({
-  ...invoice,
-  user_id:currentUser.id
- });
- if(error){message("saveMessage","Save error: "+error.message);return;}
- message("saveMessage","Invoice saved successfully!");
- loadInvoices();
-}
-
-async function loadInvoices(){
- const history=$("history");
- history.innerHTML="";
-
- let invoices=[];
- if(guestMode){
-  invoices=guestInvoices;
- }else if(currentUser){
-  const {data,error}=await db.from("invoices")
-   .select("*").order("created_at",{ascending:false});
-  if(error){history.textContent="Could not load invoices: "+error.message;return;}
-  invoices=data||[];
+ if(users.some(u=>u.email===email)){
+  error.textContent="This email is already registered.";
+  return;
  }
 
- if(!invoices.length){history.textContent="No invoices yet.";return;}
+ const user={
+  id:Date.now().toString(),
+  name:name,
+  email:email,
+  password:password,
+  account:"MB"+Math.floor(100000000+Math.random()*900000000),
+  balance:10000,
+  deposits:10000,
+  withdrawals:0,
+  transactions:[{
+   id:Date.now(),
+   type:"Initial Demo Balance",
+   amount:10000,
+   direction:"credit",
+   date:new Date().toISOString()
+  }]
+ };
 
- invoices.forEach(inv=>{
-  const div=document.createElement("div");
-  div.className="card";
-  const title=document.createElement("strong");
-  title.textContent=inv.invoice_number||"Invoice";
-  const detail=document.createElement("p");
-  detail.textContent=(inv.customer_name||"Customer")+" — "+(inv.currency||"PKR")+" "+Number(inv.amount||0).toFixed(2);
-  div.append(title,detail);
-  history.appendChild(div);
+ users.push(user);
+ saveUsers(users);
+ alert("Demo account created successfully!");
+ showLogin();
+ document.getElementById("loginEmail").value=email;
+}
+
+function login(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+ const error=document.getElementById("loginError");
+
+ const user=getUsers().find(u=>u.email===email && u.password===password);
+
+ if(!user){
+  error.textContent="Incorrect email or password.";
+  return;
+ }
+
+ currentUser=user;
+ localStorage.setItem(SESSION_KEY,user.id);
+ openApp();
+}
+
+function openApp(){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ updateDashboard();
+ page("dashboard");
+}
+
+function logout(){
+ currentUser=null;
+ localStorage.removeItem(SESSION_KEY);
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("loginPassword").value="";
+ showLogin();
+}
+
+function saveCurrentUser(){
+ const users=getUsers();
+ const index=users.findIndex(u=>u.id===currentUser.id);
+ if(index===-1)return;
+ users[index]=currentUser;
+ saveUsers(users);
+}
+
+function money(amount){
+ return "Rs. "+Number(amount).toLocaleString("en-PK",{
+  minimumFractionDigits:2,maximumFractionDigits:2
  });
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session){
-  currentUser=data.session.user;
-  guestMode=false;
-  showApp();
+function updateDashboard(){
+ if(!currentUser)return;
+
+ document.getElementById("welcomeName").textContent=currentUser.name;
+ document.getElementById("topName").textContent=currentUser.name;
+ document.getElementById("balance").textContent=money(currentUser.balance);
+ document.getElementById("deposits").textContent=money(currentUser.deposits);
+ document.getElementById("withdrawals").textContent=money(currentUser.withdrawals);
+
+ document.getElementById("profileName").textContent=currentUser.name;
+ document.getElementById("profileEmail").textContent=currentUser.email;
+ document.getElementById("profileAccount").textContent=currentUser.account;
+
+ renderTransactions("recentTransactions",5);
+ renderTransactions("allTransactions");
+}
+
+function addTransaction(type,amount,direction){
+ currentUser.transactions.unshift({
+  id:Date.now(),
+  type:type,
+  amount:amount,
+  direction:direction,
+  date:new Date().toISOString()
+ });
+ saveCurrentUser();
+ updateDashboard();
+}
+
+function validAmount(value){
+ const amount=Number(value);
+ return Number.isFinite(amount) && amount>0 && amount<=10000000;
+}
+
+function transfer(){
+ const recipient=document.getElementById("recipient").value.trim();
+ const account=document.getElementById("recipientAccount").value.trim();
+ const amount=Number(document.getElementById("transferAmount").value);
+ const message=document.getElementById("transferMessage");
+
+ if(!recipient || !account || !validAmount(amount)){
+  message.className="error";
+  message.textContent="Enter recipient details and a valid amount.";
+  return;
  }
-});
+
+ if(amount>currentUser.balance){
+  message.className="error";
+  message.textContent="Insufficient demo balance.";
+  return;
+ }
+
+ if(!confirm("Confirm simulated transfer of "+money(amount)+" to "+recipient+"?")){
+  return;
+ }
+
+ currentUser.balance-=amount;
+ addTransaction("Transfer to "+recipient,amount,"debit");
+
+ message.className="success";
+ message.textContent="Demo transfer successful!";
+ document.getElementById("recipient").value="";
+ document.getElementById("recipientAccount").value="";
+ document.getElementById("transferAmount").value="";
+}
+
+function deposit(){
+ const amount=Number(document.getElementById("depositAmount").value);
+ const message=document.getElementById("depositMessage");
+
+ if(!validAmount(amount)){
+  message.className="error";
+  message.textContent="Enter a valid deposit amount.";
+  return;
+ }
+
+ currentUser.balance+=amount;
+ currentUser.deposits+=amount;
+ addTransaction("Demo Deposit",amount,"credit");
+
+ message.className="success";
+ message.textContent="Demo deposit successful!";
+ document.getElementById("depositAmount").value="";
+}
+
+function withdraw(){
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const message=document.getElementById("withdrawMessage");
+
+ if(!validAmount(amount)){
+  message.className="error";
+  message.textContent="Enter a valid withdrawal amount.";
+  return;
+ }
+
+ if(amount>currentUser.balance){
+  message.className="error";
+  message.textContent="Insufficient demo balance.";
+  return;
+ }
+
+ currentUser.balance-=amount;
+ currentUser.withdrawals+=amount;
+ addTransaction("Demo Withdrawal",amount,"debit");
+
+ message.className="success";
+ message.textContent="Demo withdrawal successful!";
+ document.getElementById("withdrawAmount").value="";
+}
+
+function renderTransactions(elementId,limit){
+ const element=document.getElementById(elementId);
+ const transactions=currentUser.transactions || [];
+ const list=limit?transactions.slice(0,limit):transactions;
+
+ if(!list.length){
+  element.innerHTML='<div class="empty">No transactions yet.</div>';
+  return;
+ }
+
+ let html='<table><thead><tr>'+
+ '<th>Transaction</th><th>Date</th><th>Amount</th><th>Status</th>'+
+ '</tr></thead><tbody>';
+
+ list.forEach(t=>{
+  const date=new Date(t.date).toLocaleString();
+  const sign=t.direction==="credit"?"+":"-";
+  const cls=t.direction==="credit"?"credit":"debit";
+
+  html+=`<tr>
+   <td>${escapeHTML(t.type)}</td>
+   <td>${escapeHTML(date)}</td>
+   <td class="${cls}">${sign}${money(t.amount)}</td>
+   <td><span class="badge">Completed</span></td>
+  </tr>`;
+ });
+
+ html+="</tbody></table>";
+ element.innerHTML=html;
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function page(name,button){
+ const pages=["dashboard","transfer","deposit","withdraw","history","profile"];
+
+ pages.forEach(p=>{
+  document.getElementById(p+"Page").classList.add("hidden");
+ });
+
+ document.getElementById(name+"Page").classList.remove("hidden");
+
+ const titles={
+  dashboard:"Dashboard",
+  transfer:"Money Transfer",
+  deposit:"Deposit",
+  withdraw:"Withdraw",
+  history:"Transaction History",
+  profile:"My Profile"
+ };
+
+ document.getElementById("pageTitle").textContent=titles[name];
+ currentPage=name;
+
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+
+ if(button)button.classList.add("active");
+ else{
+  const navButtons=document.querySelectorAll(".nav button");
+  const index=pages.indexOf(name);
+  if(index>=0 && navButtons[index])navButtons[index].classList.add("active");
+ }
+
+ if(name==="history" || name==="dashboard")updateDashboard();
+}
+
+// Restore demo login session
+(function init(){
+ const session=localStorage.getItem(SESSION_KEY);
+ if(session){
+  currentUser=getUsers().find(u=>u.id===session)||null;
+  if(currentUser){
+   openApp();
+   return;
+  }
+  localStorage.removeItem(SESSION_KEY);
+ }
+ document.getElementById("auth").classList.remove("hidden");
+})();
 </script>
 </body>
 </html>
