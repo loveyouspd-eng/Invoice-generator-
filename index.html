@@ -276,6 +276,47 @@
   document.getElementById('dueDate').value = dateString(due);
   addItem();
 })();
+  // Supabase Signup and Login
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function signUp() {
+  const email = document.getElementById("authEmail").value;
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Account created! Check your email for confirmation.";
+}
+
+async function login() {
+  const email = document.getElementById("authEmail").value;
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Login successful!";
+}
+
+document.getElementById("signupBtn").addEventListener("click", signUp);
+document.getElementById("loginBtn").addEventListener("click", login);
 </script>
 </body>
 </html>
