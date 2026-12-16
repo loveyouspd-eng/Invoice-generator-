@@ -5,357 +5,232 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Invoice Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#172033;--muted:#667085;--line:#e5e7eb;--accent:#315efb;--bg:#f3f5f9}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,textarea,select{font:inherit}
-button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
-.primary{background:var(--accent);color:white}
-.secondary{background:#e8ecf5;color:var(--ink)}
-.danger{background:#fff0f0;color:#b42318}
-.auth{max-width:420px;margin:55px auto;padding:25px;background:white;border-radius:14px;box-shadow:0 8px 30px #0001}
-.auth input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid var(--line);border-radius:8px}
-.auth button{margin:5px 4px 5px 0}
-#authMessage{font-size:14px;overflow-wrap:anywhere}
-.app{max-width:1050px;margin:28px auto;padding:0 16px 36px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-h1{font-size:25px;margin:0 0 5px}
-.sub,.note{color:var(--muted);font-size:14px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.sheet{background:white;border:1px solid var(--line);border-radius:15px;padding:30px;box-shadow:0 8px 30px #0001}
-.head-grid,.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.invoice-title{text-align:right}
-.invoice-title h2{font-size:34px;letter-spacing:2px;margin:0 0 12px}
-label{display:block;color:var(--muted);font-size:12px;font-weight:bold;margin:0 0 6px}
-.field{margin-bottom:12px}
-.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:white;color:var(--ink)}
-textarea{min-height:72px;resize:vertical}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin:24px 0 10px;color:#344054}
-.items-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th{text-align:left;background:#f7f8fb;color:#475467;font-size:12px;padding:11px 8px}
-td{border-bottom:1px solid var(--line);padding:8px}
-td input{width:100%;min-width:65px;padding:9px;border:1px solid var(--line);border-radius:6px}
-td:first-child input{min-width:140px}
-.num{text-align:right;white-space:nowrap}
-.add-row{margin-top:12px}
-.bottom-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;margin-top:24px}
-.totals{margin-left:auto;max-width:360px}
-.total-line{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px solid var(--line)}
-.grand{font-size:21px;font-weight:800;color:var(--accent);border:0}
-.small-input{max-width:120px}
-.footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:700px){
-.head-grid,.two-col,.bottom-grid{grid-template-columns:1fr}
-.invoice-title{text-align:left}
-.sheet{padding:18px}
-.top{align-items:flex-start}
-.totals{max-width:none}
-}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:20px;color:#172033}
+.container{max-width:850px;margin:auto}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0000000d}
+h1,h2{margin-top:0}
+input,textarea,select,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:7px;width:100%;margin:6px 0}
+button{background:#2563eb;color:white;border:0;cursor:pointer;font-weight:bold}
+button.secondary{background:#475569}
+button.danger{background:#dc2626}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+td input{min-width:65px}
+.total{text-align:right;font-size:20px;font-weight:bold}
+#message{color:#b91c1c;white-space:pre-wrap}
+@media(max-width:600px){.row{flex-direction:column;gap:0}body{padding:10px}}
 @media print{
-@page{size:A4;margin:12mm}
-body{background:white}
-.app{margin:0;max-width:none;padding:0}
-.top,.no-print,.remove-col{display:none!important}
-.sheet{border:0;box-shadow:none;padding:0}
-input,textarea,select{border:0!important;padding:2px 0!important}
-th{background:#f0f2f5!important;print-color-adjust:exact}
+body{background:white;padding:0}
+.no-print{display:none!important}
+.card{box-shadow:none;padding:5px}
+input,textarea,select{border:0;padding:3px}
 }
 </style>
 </head>
 <body>
+<div class="container">
 
-<div id="authBox" class="auth">
+<div class="card" id="authBox">
+<h1>Invoice Generator</h1>
+<p>Create your account or log in.</p>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<div class="row">
+<button onclick="signUp()">Sign Up</button>
+<button onclick="login()">Login</button>
+</div>
+<p id="message"></p>
+</div>
+
+<div id="invoiceApp" class="hidden">
+<div class="card no-print">
+<div class="row">
 <h2>Invoice Generator</h2>
-<p>Create an account or log in.</p>
-
-<label for="authEmail">Email address</label>
-<input id="authEmail" type="email" placeholder="Enter your email">
-
-<label for="authPassword">Password</label>
-<input id="authPassword" type="password" placeholder="Enter password">
-
-<button class="primary" id="signupBtn" type="button">Sign Up</button>
-<button class="secondary" id="loginBtn" type="button">Login</button>
-
-<p id="authMessage" aria-live="polite"></p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+<p id="userEmail"></p>
 </div>
 
-<div class="app" id="invoiceApp" hidden>
-<div class="top">
+<div class="card">
+<h1>INVOICE</h1>
+<div class="row">
 <div>
-<h1>Simple Invoice Generator</h1>
-<div class="sub">Create an invoice and print or save it as PDF.</div>
+<label>Business Name</label>
+<input id="business" placeholder="Your business name">
+<label>Business Contact</label>
+<input id="contact" placeholder="Phone or email">
 </div>
-<div class="actions">
-<button class="secondary" id="resetBtn" type="button">Clear invoice</button>
-<button class="primary" id="printBtn" type="button">Print / Save PDF</button>
-<button class="danger" id="logoutBtn" type="button">Logout</button>
-</div>
-</div>
-
-<main class="sheet">
-<div class="head-grid">
 <div>
-<div class="field">
-<label for="business">YOUR BUSINESS / NAME</label>
-<input id="business" placeholder="e.g. Ali Design Studio">
-</div>
-<div class="field">
-<label for="businessDetails">BUSINESS CONTACT / ADDRESS</label>
-<textarea id="businessDetails" placeholder="Address, phone, email"></textarea>
-</div>
-</div>
-
-<div class="invoice-title">
-<h2>INVOICE</h2>
-<div class="meta">
-<div class="field">
-<label for="invoiceNo">INVOICE #</label>
+<label>Invoice Number</label>
 <input id="invoiceNo" value="INV-001">
-</div>
-<div class="field">
-<label for="invoiceDate">DATE</label>
+<label>Invoice Date</label>
 <input id="invoiceDate" type="date">
-</div>
-<div class="field">
-<label for="dueDate">DUE DATE</label>
+<label>Due Date</label>
 <input id="dueDate" type="date">
 </div>
-<div class="field">
-<label for="currency">CURRENCY</label>
+</div>
+<hr>
+<h3>Bill To</h3>
+<input id="customer" placeholder="Customer name">
+<input id="customerContact" placeholder="Customer email or address">
+<div class="row">
 <select id="currency">
-<option value="PKR">PKR (Rs)</option>
-<option value="USD">USD ($)</option>
+<option value="PKR">PKR</option>
+<option value="USD">USD</option>
 <option value="AED">AED</option>
-<option value="GBP">GBP (£)</option>
-<option value="EUR">EUR (€)</option>
+<option value="GBP">GBP</option>
+<option value="EUR">EUR</option>
 </select>
 </div>
+<h3>Items</h3>
+<div class="no-print">
+<button onclick="addItem()">+ Add Item</button>
 </div>
-</div>
-</div>
-
-<div class="section-title">Bill to</div>
-<div class="two-col">
-<div class="field">
-<label for="customer">CUSTOMER NAME</label>
-<input id="customer" placeholder="Customer name">
-</div>
-<div class="field">
-<label for="customerDetails">CUSTOMER CONTACT / ADDRESS</label>
-<input id="customerDetails" placeholder="Email, phone or address">
-</div>
-</div>
-
-<div class="section-title">Items / Services</div>
-<div class="items-wrap">
 <table>
 <thead>
-<tr>
-<th style="width:42%">DESCRIPTION</th>
-<th style="width:15%">QTY</th>
-<th style="width:19%">RATE</th>
-<th class="num" style="width:19%">AMOUNT</th>
-<th class="remove-col" style="width:5%"></th>
-</tr>
+<tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th><th class="no-print">Remove</th></tr>
 </thead>
-<tbody id="itemsBody"></tbody>
+<tbody id="items"></tbody>
 </table>
-</div>
-<button class="secondary add-row no-print" id="addItemBtn" type="button">+ Add item</button>
-
-<div class="bottom-grid">
+<div class="row">
 <div>
-<div class="section-title">Notes / Payment details</div>
-<div class="field">
-<textarea id="notes" placeholder="Thank you for your business."></textarea>
+<label>Tax (%)</label>
+<input id="tax" type="number" value="0" min="0" oninput="calculate()">
+<label>Discount</label>
+<input id="discount" type="number" value="0" min="0" oninput="calculate()">
 </div>
-<p class="note">Check the details and calculations before sending.</p>
-</div>
-<div class="totals">
-<div class="field">
-<label for="tax">TAX (%)</label>
-<input class="small-input" id="tax" type="number" min="0" max="100" value="0">
-</div>
-<div class="field">
-<label for="discount">DISCOUNT</label>
-<input class="small-input" id="discount" type="number" min="0" value="0">
-</div>
-<div class="total-line"><span>Subtotal</span><strong id="subtotal">Rs 0.00</strong></div>
-<div class="total-line"><span>Tax</span><strong id="taxAmount">Rs 0.00</strong></div>
-<div class="total-line"><span>Discount</span><strong id="discountAmount">Rs 0.00</strong></div>
-<div class="total-line grand"><span>Total</span><span id="grandTotal">Rs 0.00</span></div>
+<div class="total">
+<p>Subtotal: <span id="subtotal">0.00</span></p>
+<p>Tax: <span id="taxAmount">0.00</span></p>
+<p>Total: <span id="total">0.00</span></p>
 </div>
 </div>
-<div class="footer">Thank you for your business.</div>
-</main>
+<label>Notes</label>
+<textarea id="notes" rows="3" placeholder="Thank you for your business!"></textarea>
+<div class="no-print">
+<button onclick="window.print()">Print / Save PDF</button>
+<button class="secondary" onclick="clearInvoice()">Clear Invoice</button>
+</div>
+</div>
+</div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function(){
-  // Replace these two values with your own Supabase project details.
-  const SUPABASE_URL = "https://rhsjhfazgltmwkjwdqwc.supabase.co/rest/v1/";
-  const SUPABASE_KEY = "sb_publishable_a4xhlGEB9KI9DsYFVmU5dw_jg_hcaqi";
+const SUPABASE_URL = "https://rhsjhfazgltmwkjwdqwc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_a4xhlGEB9KI9DsYFVmU5dw_jg_hcaqi";
 
-  const authBox = document.getElementById("authBox");
-  const invoiceApp = document.getElementById("invoiceApp");
-  const authMessage = document.getElementById("authMessage");
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  if (!window.supabase || SUPABASE_URL.includes("YOUR_") || SUPABASE_KEY.includes("YOUR_")) {
-    authMessage.textContent = "Please add your Supabase Project URL and Publishable Key in the code.";
+const authBox = document.getElementById("authBox");
+const invoiceApp = document.getElementById("invoiceApp");
+const message = document.getElementById("message");
+
+async function signUp(){
+  message.textContent = "Creating account...";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password){
+    message.textContent = "Please enter email and password.";
     return;
   }
-
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  function showApp(session){
-    authBox.hidden = !!session;
-    invoiceApp.hidden = !session;
+  const {data,error} = await client.auth.signUp({email,password});
+  if(error){
+    message.textContent = error.message;
+    return;
   }
+  message.textContent = data.session
+    ? "Account created. You can now use the app."
+    : "Account created. Please check your email and confirm your account, then log in.";
+}
 
-  document.getElementById("signupBtn").addEventListener("click", async function(){
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
-    authMessage.textContent = "Creating account...";
-
-    if(!email || password.length < 6){
-      authMessage.textContent = "Enter a valid email and a password with at least 6 characters.";
-      return;
-    }
-
-    const {error} = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin + window.location.pathname
-      }
-    });
-
-    authMessage.textContent = error ? error.message :
-      "Account request successful. Check your email for a confirmation link if email confirmation is enabled.";
-  });
-
-  document.getElementById("loginBtn").addEventListener("click", async function(){
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
-    authMessage.textContent = "Logging in...";
-
-    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
-
-    if(error){
-      authMessage.textContent = error.message;
-      return;
-    }
-    authMessage.textContent = "";
-    showApp(data.session);
-  });
-
-  document.getElementById("logoutBtn").addEventListener("click", async function(){
-    const {error} = await supabaseClient.auth.signOut();
-    if(error){
-      alert(error.message);
-      return;
-    }
-    showApp(null);
-  });
-
-  supabaseClient.auth.getSession().then(({data}) => showApp(data.session));
-  supabaseClient.auth.onAuthStateChange((_event,session) => showApp(session));
-
-  const body = document.getElementById("itemsBody");
-  const currency = document.getElementById("currency");
-  const symbols = {PKR:"Rs",USD:"$",AED:"AED",GBP:"£",EUR:"€"};
-
-  function money(value){
-    return (symbols[currency.value] || currency.value) + " " +
-      Number(value || 0).toLocaleString(undefined,{
-        minimumFractionDigits:2,maximumFractionDigits:2
-      });
+async function login(){
+  message.textContent = "Logging in...";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password){
+    message.textContent = "Please enter email and password.";
+    return;
   }
-
-  function calculate(){
-    let subtotal = 0;
-    [...body.children].forEach(tr => {
-      const qty = Math.max(0,Number(tr.querySelector(".qty").value) || 0);
-      const rate = Math.max(0,Number(tr.querySelector(".rate").value) || 0);
-      const amount = qty * rate;
-      subtotal += amount;
-      tr.querySelector(".amount").textContent = money(amount);
-    });
-
-    const taxRate = Math.min(100,Math.max(0,Number(document.getElementById("tax").value) || 0));
-    const discount = Math.max(0,Number(document.getElementById("discount").value) || 0);
-    const taxAmount = subtotal * taxRate / 100;
-    const total = Math.max(0,subtotal + taxAmount - discount);
-
-    document.getElementById("subtotal").textContent = money(subtotal);
-    document.getElementById("taxAmount").textContent = money(taxAmount);
-    document.getElementById("discountAmount").textContent = money(discount);
-    document.getElementById("grandTotal").textContent = money(total);
+  const {error} = await client.auth.signInWithPassword({email,password});
+  if(error){
+    message.textContent = error.message;
   }
+}
 
-  function addItem(description="",qty=1,rate=0){
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><input class="description" aria-label="Description" placeholder="Product or service"></td>
-      <td><input class="qty" aria-label="Quantity" type="number" min="0" step="any" value="1"></td>
-      <td><input class="rate" aria-label="Rate" type="number" min="0" step="any" value="0"></td>
-      <td class="num amount">Rs 0.00</td>
-      <td class="remove-col"><button class="danger remove" type="button">×</button></td>`;
+async function logout(){
+  const {error} = await client.auth.signOut();
+  if(error) message.textContent = error.message;
+}
 
-    tr.querySelector(".description").value = description;
-    tr.querySelector(".qty").value = qty;
-    tr.querySelector(".rate").value = rate;
-    tr.querySelectorAll("input").forEach(input => input.addEventListener("input",calculate));
-
-    tr.querySelector(".remove").addEventListener("click",() => {
-      if(body.children.length > 1) tr.remove();
-      else {
-        tr.querySelector(".description").value = "";
-        tr.querySelector(".qty").value = 1;
-        tr.querySelector(".rate").value = 0;
-      }
-      calculate();
-    });
-
-    body.appendChild(tr);
-    calculate();
+function showApp(session){
+  authBox.classList.toggle("hidden",!!session);
+  invoiceApp.classList.toggle("hidden",!session);
+  if(session){
+    document.getElementById("userEmail").textContent = "Logged in: " + session.user.email;
   }
+}
 
-  document.getElementById("addItemBtn").addEventListener("click",() => addItem());
-  document.getElementById("printBtn").addEventListener("click",() => window.print());
-  document.getElementById("tax").addEventListener("input",calculate);
-  document.getElementById("discount").addEventListener("input",calculate);
-  currency.addEventListener("change",calculate);
+client.auth.onAuthStateChange((_event,session)=>{
+  showApp(session);
+});
 
-  document.getElementById("resetBtn").addEventListener("click",() => {
-    if(!confirm("Clear this invoice and start again?")) return;
-    ["business","businessDetails","customer","customerDetails","notes"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-    document.getElementById("invoiceNo").value = "INV-001";
-    document.getElementById("tax").value = 0;
-    document.getElementById("discount").value = 0;
-    currency.value = "PKR";
-    body.innerHTML = "";
-    addItem();
+client.auth.getSession().then(({data,error})=>{
+  if(error) message.textContent = error.message;
+  showApp(data.session);
+});
+
+function addItem(){
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><input class="description" placeholder="Item description"></td>
+    <td><input class="qty" type="number" min="0" value="1" oninput="calculate()"></td>
+    <td><input class="rate" type="number" min="0" value="0" oninput="calculate()"></td>
+    <td class="amount">0.00</td>
+    <td class="no-print"><button class="danger" onclick="this.closest('tr').remove();calculate()">X</button></td>
+  `;
+  document.getElementById("items").appendChild(row);
+  calculate();
+}
+
+function calculate(){
+  let subtotal = 0;
+  document.querySelectorAll("#items tr").forEach(row=>{
+    const qty = Number(row.querySelector(".qty").value) || 0;
+    const rate = Number(row.querySelector(".rate").value) || 0;
+    const amount = qty * rate;
+    row.querySelector(".amount").textContent = amount.toFixed(2);
+    subtotal += amount;
   });
+  const taxRate = Number(document.getElementById("tax").value) || 0;
+  const discount = Number(document.getElementById("discount").value) || 0;
+  const taxAmount = subtotal * taxRate / 100;
+  const total = Math.max(0,subtotal + taxAmount - discount);
+  const currency = document.getElementById("currency").value;
+  document.getElementById("subtotal").textContent = currency + " " + subtotal.toFixed(2);
+  document.getElementById("taxAmount").textContent = currency + " " + taxAmount.toFixed(2);
+  document.getElementById("total").textContent = currency + " " + total.toFixed(2);
+}
 
-  const today = new Date();
-  const dateString = d => {
-    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-    return local.toISOString().slice(0,10);
-  };
-  document.getElementById("invoiceDate").value = dateString(today);
-  const due = new Date(today);
-  due.setDate(due.getDate() + 7);
-  document.getElementById("dueDate").value = dateString(due);
+function clearInvoice(){
+  if(!confirm("Clear this invoice?")) return;
+  ["business","contact","customer","customerContact","invoiceNo","dueDate","notes"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("tax").value = 0;
+  document.getElementById("discount").value = 0;
+  document.getElementById("items").innerHTML = "";
   addItem();
-})();
+  calculate();
+}
+
+document.getElementById("invoiceDate").value = new Date().toISOString().slice(0,10);
+addItem();
 </script>
 </body>
 </html>
